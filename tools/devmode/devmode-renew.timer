@@ -1,0 +1,10 @@
+[Unit]
+Description=Renouvellement quotidien du mode développeur LG
+
+[Timer]
+OnBootSec=5min
+OnCalendar=*-*-* 04:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

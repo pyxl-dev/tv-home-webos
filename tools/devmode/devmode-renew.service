@@ -1,0 +1,8 @@
+[Unit]
+Description=Renouvelle la session Developer Mode de la télé LG
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/tv-home/tools/devmode/devmode-renew.sh
