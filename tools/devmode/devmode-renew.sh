@@ -43,7 +43,10 @@ remaining() {
 token() {
   local t=""
   if [ -n "${TV_HOST:-}" ] && [ -r "${TV_KEY:-/nonexistent}" ]; then
-    t=$(ssh -n -i "$TV_KEY" -p 9922 -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=accept-new \
+    # The TV signs with ssh-rsa (SHA-1); Fedora's crypto policy refuses it. Allow SHA-1 for this one connection only.
+    local cnf="$STATE/openssl-sha1.cnf"
+    printf 'openssl_conf = d\n[d]\nalg_section = a\n[a]\nrh-allow-sha1-signatures = yes\n' >"$cnf"
+    t=$(OPENSSL_CONF="$cnf" ssh -n -i "$TV_KEY" -p 9922 -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=accept-new \
       -o HostKeyAlgorithms=+ssh-rsa -o PubkeyAcceptedKeyTypes=+ssh-rsa \
       "prisoner@$TV_HOST" cat /var/luna/preferences/devmode_enabled 2>/dev/null | tr -d '\r\n')
   fi
